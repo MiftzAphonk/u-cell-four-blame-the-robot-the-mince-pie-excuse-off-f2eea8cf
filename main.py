@@ -32,18 +32,27 @@ LINE = (
     "conflict."
 )
 
+MAX_CHARS = 160
+ENTRY_NAME = "entry.txt"
+
 
 def main() -> None:
-    # Validate: exactly one line, 1-160 characters, valid UTF-8.
-    if not 1 <= len(LINE) <= 160:
-        raise ValueError(f"line must be 1-160 characters, got {len(LINE)}")
+    # Validate: exactly one line, 1-MAX_CHARS characters, valid UTF-8.
+    if not 1 <= len(LINE) <= MAX_CHARS:
+        raise ValueError(
+            f"line must be 1-{MAX_CHARS} characters, got {len(LINE)}"
+        )
     if "\n" in LINE or "\r" in LINE:
         raise ValueError("line must be a single line")
+    if not LINE.strip():
+        raise ValueError("line must not be only whitespace")
+    if LINE != LINE.strip():
+        raise ValueError("line must not have leading or trailing whitespace")
     LINE.encode("utf-8").decode("utf-8")
 
     output_dir = Path("/output") if Path("/output").is_dir() else Path("output")
     output_dir.mkdir(parents=True, exist_ok=True)
-    target = output_dir / "entry.txt"
+    target = output_dir / ENTRY_NAME
 
     # Atomic write: temp file in the same directory, chmod 0644 before
     # replace so a grader running as a different user can read it.
